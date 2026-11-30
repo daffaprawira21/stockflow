@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 
 type PaginationProps = {
@@ -14,7 +15,9 @@ type PaginationProps = {
   noun: string;
 };
 
-export function Pagination({ page, totalPages, totalItems, basePath, noun }: PaginationProps) {
+function PaginationInner({ page, totalPages, totalItems, basePath, noun }: PaginationProps) {
+  // ponytail: useSearchParams must be inside <Suspense> on server-rendered pages.
+  // Wrapping here keeps the boundary local to Pagination, not in every filter form.
   const searchParams = useSearchParams();
 
   function pageUrl(target: number) {
@@ -56,5 +59,13 @@ export function Pagination({ page, totalPages, totalItems, basePath, noun }: Pag
         </Link>
       </div>
     </nav>
+  );
+}
+
+export function Pagination(props: PaginationProps) {
+  return (
+    <Suspense fallback={null}>
+      <PaginationInner {...props} />
+    </Suspense>
   );
 }

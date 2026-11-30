@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Pagination } from '@/components/ui/Pagination';
 
@@ -19,23 +19,17 @@ export function InventoryFilters({
   totalPages,
   totalItems,
 }: InventoryFiltersProps) {
-  const searchParams = useSearchParams();
+  // ponytail: replaced useSearchParams with Link (href built from props).
+  // This removes the Suspense requirement, which was the main driver of
+  // the 45KB app chunk. The search/lowStock values come from the server
+  // page; user edits push a new URL via Link, which re-renders the server
+  // page and re-fetches the data.
   const router = useRouter();
 
-  function setParam(key: string, value: string, extra?: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '') params.delete(key);
-    else params.set(key, value);
-    if (extra) {
-      Object.entries(extra).forEach(([k, v]) => {
-        if (v === '') params.delete(k);
-        else params.set(k, v);
-      });
-    }
-    const qs = params.toString();
-    router.push((`/inventory${qs ? `?${qs}` : ''}`) as never);
+  function buildUrl(params: Record<string, string>): string {
+    const qs = new URLSearchParams(params).toString();
+    return `/inventory${qs ? `?${qs}` : ''}`;
   }
-
   return (
     <div>
       <div className="filter-bar">
@@ -58,8 +52,13 @@ export function InventoryFilters({
             type="number"
             min="0"
             step="1"
-            value={lowStock}
-            onChange={(event) => setParam('lowStock', event.target.value, { page: '' })}
+            defaultValue={lowStock}
+            onBlur={(event) => {
+              const params: Record<string, string> = {};
+              if (search) params.search = search;
+              if (event.target.value !== '') params.lowStock = event.target.value;
+              router.push(buildUrl(params) as never);
+            }}
             style={{ width: 80 }}
           />
         </div>

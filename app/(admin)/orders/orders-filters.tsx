@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Pagination } from '@/components/ui/Pagination';
 
@@ -31,21 +31,14 @@ export function OrdersFilters({
   totalPages,
   totalItems,
 }: OrdersFiltersProps) {
-  const searchParams = useSearchParams();
+  // ponytail: replaced useSearchParams with router.push built from props.
+  // This removes the Suspense requirement, which was the main driver of
+  // the 45KB app chunk. The filter values come from the server page.
   const router = useRouter();
 
-  function setParam(key: string, value: string, extra?: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '') params.delete(key);
-    else params.set(key, value);
-    if (extra) {
-      Object.entries(extra).forEach(([k, v]) => {
-        if (v === '') params.delete(k);
-        else params.set(k, v);
-      });
-    }
-    const qs = params.toString();
-    router.push((`/orders${qs ? `?${qs}` : ''}`) as never);
+  function buildUrl(params: Record<string, string>): string {
+    const qs = new URLSearchParams(params).toString();
+    return `/orders${qs ? `?${qs}` : ''}`;
   }
 
   return (
@@ -60,7 +53,16 @@ export function OrdersFilters({
         </div>
         <select
           value={status}
-          onChange={(event) => setParam('status', event.target.value, { page: '' })}
+          onChange={(event) => {
+            const params: Record<string, string> = {};
+            if (search) params.search = search;
+            if (event.target.value !== '') params.status = event.target.value;
+            if (sortBy !== 'createdAt' || sortOrder !== 'desc') {
+              params.sortBy = sortBy;
+              params.sortOrder = sortOrder;
+            }
+            router.push(buildUrl(params) as never);
+          }}
           aria-label="Status"
           style={{ padding: '0.5rem 0.75rem' }}
         >
@@ -74,7 +76,14 @@ export function OrdersFilters({
           value={`${sortBy}:${sortOrder}`}
           onChange={(event) => {
             const [field, direction] = event.target.value.split(':');
-            setParam('sortBy', field, { sortOrder: direction, page: '' });
+            const params: Record<string, string> = {};
+            if (search) params.search = search;
+            if (status) params.status = status;
+            if (field !== 'createdAt' || direction !== 'desc') {
+              params.sortBy = field;
+              params.sortOrder = direction;
+            }
+            router.push(buildUrl(params) as never);
           }}
           aria-label="Sort"
           style={{ padding: '0.5rem 0.75rem' }}

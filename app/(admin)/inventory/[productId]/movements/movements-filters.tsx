@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Pagination } from '@/components/ui/Pagination';
 
 const MOVEMENT_TYPES = [
@@ -24,23 +24,13 @@ export function MovementsFilters({
   totalPages,
   totalItems,
 }: MovementsFiltersProps) {
+  // ponytail: replaced useSearchParams with router.push built from props + pathname.
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
 
-  function setParam(key: string, value: string, extra?: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '') params.delete(key);
-    else params.set(key, value);
-    if (extra) {
-      Object.entries(extra).forEach(([k, v]) => {
-        if (v === '') params.delete(k);
-        else params.set(k, v);
-      });
-    }
-    const qs = params.toString();
-    // ponytail: dynamic path not in static Route type; cast is safe.
-    router.push((qs ? `${pathname}?${qs}` : pathname) as never);
+  function buildUrl(params: Record<string, string>): string {
+    const qs = new URLSearchParams(params).toString();
+    return qs ? `${pathname}?${qs}` : pathname;
   }
 
   return (
@@ -48,7 +38,11 @@ export function MovementsFilters({
       <div className="filter-bar">
         <select
           value={movementType}
-          onChange={(event) => setParam('movementType', event.target.value, { page: '' })}
+          onChange={(event) => {
+            const params: Record<string, string> = {};
+            if (event.target.value !== '') params.movementType = event.target.value;
+            router.push(buildUrl(params) as never);
+          }}
           aria-label="Movement type"
           style={{ padding: '0.5rem 0.75rem' }}
         >

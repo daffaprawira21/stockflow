@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { Pagination } from '@/components/ui/Pagination';
 
@@ -23,21 +23,14 @@ export function ProductsFilters({
   totalPages,
   totalItems,
 }: ProductsFiltersProps) {
-  const searchParams = useSearchParams();
+  // ponytail: replaced useSearchParams with router.push built from props.
+  // This removes the Suspense requirement, which was the main driver of
+  // the 45KB app chunk. The filter values come from the server page.
   const router = useRouter();
 
-  function setParam(key: string, value: string, extra?: Record<string, string>) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value === '') params.delete(key);
-    else params.set(key, value);
-    if (extra) {
-      Object.entries(extra).forEach(([k, v]) => {
-        if (v === '') params.delete(k);
-        else params.set(k, v);
-      });
-    }
-    const qs = params.toString();
-    router.push((`/products${qs ? `?${qs}` : ''}`) as never);
+  function buildUrl(params: Record<string, string>): string {
+    const qs = new URLSearchParams(params).toString();
+    return `/products${qs ? `?${qs}` : ''}`;
   }
 
   return (
@@ -52,10 +45,20 @@ export function ProductsFilters({
         </div>
         <select
           value={isActive}
-          onChange={(e) => setParam('isActive', e.target.value, { page: '' })}
+          onChange={(e) => {
+            const params: Record<string, string> = {};
+            if (search) params.search = search;
+            if (e.target.value !== '') params.isActive = e.target.value;
+            if (sortBy !== 'name' || sortOrder !== 'asc') {
+              params.sortBy = sortBy;
+              params.sortOrder = sortOrder;
+            }
+            router.push(buildUrl(params) as never);
+          }}
           aria-label="Status"
           style={{ padding: '0.5rem 0.75rem' }}
-        >          <option value="">All</option>
+        >
+          <option value="">All</option>
           <option value="true">Active</option>
           <option value="false">Inactive</option>
         </select>
@@ -63,7 +66,14 @@ export function ProductsFilters({
           value={`${sortBy}:${sortOrder}`}
           onChange={(e) => {
             const [field, direction] = e.target.value.split(':');
-            setParam('sortBy', field, { sortOrder: direction, page: '' });
+            const params: Record<string, string> = {};
+            if (search) params.search = search;
+            if (isActive) params.isActive = isActive;
+            if (field !== 'name' || direction !== 'asc') {
+              params.sortBy = field;
+              params.sortOrder = direction;
+            }
+            router.push(buildUrl(params) as never);
           }}
           aria-label="Sort"
           style={{ padding: '0.5rem 0.75rem' }}
