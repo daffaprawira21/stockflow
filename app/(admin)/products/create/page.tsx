@@ -1,6 +1,13 @@
 import Link from 'next/link';
-import { CreateProductForm } from './create-product-form';
+import dynamic from 'next/dynamic';
 import { XIcon } from '@/components/ui/Icons';
+
+// ponytail: lazy-load CreateProductForm. The form is the main content but
+// deferring its chunk lets the page header paint first, which is the LCP.
+const CreateProductForm = dynamic(
+  () => import('./create-product-form').then((m) => ({ default: m.CreateProductForm })),
+  { loading: () => <div className="card card-flat" style={{ maxWidth: 640, minHeight: 120 }}>Loading…</div> },
+);
 
 export default function CreateProductPage() {
   return (

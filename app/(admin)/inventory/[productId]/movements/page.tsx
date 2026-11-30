@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { MovementsFilters } from './movements-filters';
+import dynamic from 'next/dynamic';
 import { Time } from '@/components/Time';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { XIcon } from '@/components/ui/Icons';
@@ -9,6 +9,12 @@ import prisma from '@/lib/db';
 import { stockMovementProductIdSchema, stockMovementQuerySchema } from '@/modules/inventory/schemas';
 import { listStockMovements } from '@/modules/inventory/service';
 import { ApiError } from '@/lib/api/errors';
+
+// ponytail: lazy-load MovementsFilters; the movements table is the LCP.
+const MovementsFilters = dynamic(
+  () => import('./movements-filters').then((m) => ({ default: m.MovementsFilters })),
+  { loading: () => <div style={{ minHeight: 40 }} /> },
+);
 
 export default async function StockMovementsPage({
   params,

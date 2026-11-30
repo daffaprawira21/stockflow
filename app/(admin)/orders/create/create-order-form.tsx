@@ -50,8 +50,14 @@ export function CreateOrderForm() {
     refresh: false,
   });
 
+  // ponytail: defer the products fetch until the user actually interacts with
+  // the form (focus on the product select or click Add item). This removes a
+  // 100KB fetch from the critical path of /orders/create.
+  const [productsFetched, setProductsFetched] = useState(false);
+
   function loadProducts() {
-    if (products || productsLoading) return;
+    if (products || productsLoading || productsFetched) return;
+    setProductsFetched(true);
 
     setProductsLoading(true);
     fetch('/api/inventory?limit=100', { cache: 'no-store' })

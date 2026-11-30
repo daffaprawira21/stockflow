@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ProductDetail } from './product-detail';
+import dynamic from 'next/dynamic';
 import { Time } from '@/components/Time';
 import { Badge, type BadgeStatus } from '@/components/ui/Badge';
 import { XIcon } from '@/components/ui/Icons';
@@ -8,6 +8,13 @@ import { requireAdmin } from '@/lib/auth/server';
 import prisma from '@/lib/db';
 import { getProductById } from '@/modules/products/service';
 import { ApiError } from '@/lib/api/errors';
+
+// ponytail: lazy-load ProductDetail to keep the product-detail page's initial
+// JS lean. The actions card is below the product summary (not LCP).
+const ProductDetail = dynamic(
+  () => import('./product-detail').then((m) => ({ default: m.ProductDetail })),
+  { loading: () => <div className="card card-flat">Loading…</div> },
+);
 
 export default async function ProductPage({
   params,

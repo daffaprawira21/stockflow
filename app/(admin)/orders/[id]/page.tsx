@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { OrderActions } from './order-actions';
+import dynamic from 'next/dynamic';
 import { Time } from '@/components/Time';
 import { Badge, type BadgeStatus } from '@/components/ui/Badge';
 import { XIcon } from '@/components/ui/Icons';
@@ -8,6 +8,14 @@ import { requireAdmin } from '@/lib/auth/server';
 import prisma from '@/lib/db';
 import { getOrderById } from '@/modules/orders/service';
 import { ApiError } from '@/lib/api/errors';
+
+// ponytail: lazy-load OrderActions to keep the order-detail page's initial
+// JS lean. The actions card is below the items table (not LCP), so a brief
+// null fallback is acceptable.
+const OrderActions = dynamic(
+  () => import('./order-actions').then((m) => ({ default: m.OrderActions })),
+  { loading: () => <div className="card card-flat">Loading…</div> },
+);
 
 type OrderItem = {
   productId: string;

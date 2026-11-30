@@ -1,6 +1,12 @@
 import Link from 'next/link';
-import { CreateOrderForm } from './create-order-form';
+import dynamic from 'next/dynamic';
 import { XIcon } from '@/components/ui/Icons';
+
+// ponytail: lazy-load CreateOrderForm so the page header paints first.
+const CreateOrderForm = dynamic(
+  () => import('./create-order-form').then((m) => ({ default: m.CreateOrderForm })),
+  { loading: () => <div className="card card-flat" style={{ maxWidth: 720, minHeight: 120 }}>Loading…</div> },
+);
 
 export default function CreateOrderPage() {
   return (

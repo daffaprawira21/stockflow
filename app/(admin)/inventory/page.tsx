@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { InventoryFilters } from './inventory-filters';
+import dynamic from 'next/dynamic';
 import { Badge, type BadgeStatus } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ArrowUpIcon, PlusIcon } from '@/components/ui/Icons';
@@ -7,6 +7,12 @@ import { requireAdmin, parseSearchQuery } from '@/lib/auth/server';
 import prisma from '@/lib/db';
 import { inventoryListQuerySchema } from '@/modules/inventory/schemas';
 import { listInventory } from '@/modules/inventory/service';
+
+// ponytail: lazy-load InventoryFilters; the table is the LCP element.
+const InventoryFilters = dynamic(
+  () => import('./inventory-filters').then((m) => ({ default: m.InventoryFilters })),
+  { loading: () => <div style={{ minHeight: 40 }} /> },
+);
 
 export default async function InventoryPage({
   searchParams,

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ProductsFilters } from './products-filters';
+import dynamic from 'next/dynamic';
 import { Time } from '@/components/Time';
 import { Badge, type BadgeStatus } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -8,6 +8,12 @@ import { requireAdmin, parseSearchQuery } from '@/lib/auth/server';
 import prisma from '@/lib/db';
 import { productListQuerySchema } from '@/modules/products/list-query';
 import { listProducts } from '@/modules/products/service';
+
+// ponytail: lazy-load ProductsFilters; the table is the LCP element.
+const ProductsFilters = dynamic(
+  () => import('./products-filters').then((m) => ({ default: m.ProductsFilters })),
+  { loading: () => <div style={{ minHeight: 40 }} /> },
+);
 
 export default async function ProductsPage({
   searchParams,

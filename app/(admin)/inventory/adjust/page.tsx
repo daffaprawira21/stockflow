@@ -1,6 +1,12 @@
 import Link from 'next/link';
-import { AdjustStockForm } from './adjust-stock-form';
+import dynamic from 'next/dynamic';
 import { XIcon } from '@/components/ui/Icons';
+
+// ponytail: lazy-load AdjustStockForm so the page header paints first.
+const AdjustStockForm = dynamic(
+  () => import('./adjust-stock-form').then((m) => ({ default: m.AdjustStockForm })),
+  { loading: () => <div className="card card-flat" style={{ maxWidth: 640, minHeight: 120 }}>Loading…</div> },
+);
 
 export default function AdjustStockPage() {
   return (

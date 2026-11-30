@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { OrdersFilters } from './orders-filters';
+import dynamic from 'next/dynamic';
 import { Time } from '@/components/Time';
 import { Badge, type BadgeStatus } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -8,6 +8,14 @@ import { requireAdmin, parseSearchQuery } from '@/lib/auth/server';
 import prisma from '@/lib/db';
 import { orderListQuerySchema } from '@/modules/orders/schemas';
 import { listOrders } from '@/modules/orders/service';
+
+// ponytail: lazy-load OrdersFilters. The filter bar sits above the table but
+// the table is the LCP element; deferring the filter chunk keeps the initial
+// JS lean and lets the table paint first.
+const OrdersFilters = dynamic(
+  () => import('./orders-filters').then((m) => ({ default: m.OrdersFilters })),
+  { loading: () => <div style={{ minHeight: 40 }} /> },
+);
 
 const STATUS_META: Record<string, { status: BadgeStatus; label: string }> = {
   PENDING: { status: 'pending', label: 'Pending' },
