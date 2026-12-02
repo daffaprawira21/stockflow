@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "rm -rf .next && next build",
+    "next build": "rm -rf .next && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -24,6 +25,8 @@
     "db:reset:test": "node scripts/reset-test-db.mjs"
   },
   "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@tailwindcss/postcss": "^4.3.5",

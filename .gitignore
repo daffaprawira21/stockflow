@@ -34,3 +34,4 @@ reports/
 .github/hooks/
 .github/skills/
 .env.build
+.neon
