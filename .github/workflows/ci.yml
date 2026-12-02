@@ -84,12 +84,6 @@ jobs:
     permissions:
       contents: read
 
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Build image
-        run: docker build -t stockflow:ci .
-
     services:
       postgres:
         image: postgres:17
@@ -127,3 +121,10 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - run: npm run test:e2e
+
+      - name: Build image
+        run: |
+          docker build --no-cache \
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            -t stockflow:ci .
