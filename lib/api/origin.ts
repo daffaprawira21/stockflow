@@ -8,6 +8,16 @@ function normalizeOrigin(value: string): string | null {
   }
 }
 
+function matchesWildcard(pattern: string, origin: string): boolean {
+  // Supports patterns like https://*.vercel.app
+  const wildcardIdx = pattern.indexOf('*');
+  if (wildcardIdx === -1) return false;
+
+  const prefix = pattern.slice(0, wildcardIdx);
+  const suffix = pattern.slice(wildcardIdx + 1);
+  return origin.startsWith(prefix) && origin.endsWith(suffix);
+}
+
 export function isStateChangingMethod(method: string): boolean {
   return STATE_CHANGING_METHODS.has(method.toUpperCase());
 }
@@ -34,5 +44,10 @@ export function isOriginAllowed(request: Request, allowedOrigins: string[] = [])
     return true;
   }
 
-  return allowedOrigins.some((allowed) => normalizeOrigin(allowed) === origin);
+  return allowedOrigins.some((allowed) => {
+    const normalized = normalizeOrigin(allowed);
+    if (normalized !== null && normalized === origin) return true;
+    // Support wildcard patterns like https://*.vercel.app
+    return matchesWildcard(allowed, origin);
+  });
 }

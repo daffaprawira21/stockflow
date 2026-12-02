@@ -36,6 +36,18 @@ describe('origin validation', () => {
     ).toBe(true);
   });
 
+  it('accepts a Vercel wildcard origin', () => {
+    expect(
+      isOriginAllowed(request('POST', 'https://myapp.vercel.app'), ['https://*.vercel.app']),
+    ).toBe(true);
+  });
+
+  it('rejects a non-Vercel origin against a Vercel wildcard', () => {
+    expect(
+      isOriginAllowed(request('POST', 'https://evil.example'), ['https://*.vercel.app']),
+    ).toBe(false);
+  });
+
   it('rejects a foreign origin', () => {
     expect(isOriginAllowed(request('POST', 'https://evil.example'), ['http://localhost:3000'])).toBe(
       false,

@@ -13,15 +13,12 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .optional()
     .transform((value) => (value === undefined ? undefined : value === 'true')),
+  // Accepts any origin format: plain URLs, wildcards (*.vercel.app, etc.).
   ALLOWED_ORIGINS: z.string().optional(),
   ALLOW_SEED: z
     .enum(['true', 'false'])
     .optional()
     .transform((value) => value === 'true'),
-  /**
-   * IANA timezone used for deterministic date rendering on the server.
-   * Defaults to Asia/Jakarta (WIB) to match the id-IDR currency context.
-   */
   TZ: z.string().min(1).default('Asia/Jakarta'),
 });
 
