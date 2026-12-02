@@ -102,6 +102,14 @@ body {
   font-size: 14px;
 }
 
+/* ponytail: 100dvh tracks mobile browser chrome (address bar) — ceiling: static
+   fallback for ancient browsers; upgrade: add @supports for 100vh if needed. */
+@media (max-width: 899px) {
+  body {
+    min-height: 100dvh;
+  }
+}
+
 /* Browser surfaces — themed from the palette, not browser defaults */
 ::selection {
   background: var(--color-primary);
