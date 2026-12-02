@@ -844,6 +844,10 @@ textarea {
     grid-template-columns: 1fr !important;
   }
 
+  .price-stock-grid {
+    grid-template-columns: 1fr !important;
+  }
+
   .main {
     padding: 16px;
     padding-top: 12px;

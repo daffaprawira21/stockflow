@@ -86,7 +86,7 @@ export function CreateProductForm() {
         />
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }} className="price-stock-grid">
         <div className="field">
           <label htmlFor="price">Price (IDR)</label>
           <input
