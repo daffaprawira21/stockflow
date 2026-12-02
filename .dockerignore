@@ -4,6 +4,9 @@ node_modules
 .scratch
 .agents
 .claude
+.codex
+.commandcode
+.impeccable
 .coverage
 coverage
 test-results
